@@ -4,11 +4,18 @@ Sistema para agendar transferências financeiras, com cálculo da taxa conforme 
 
 ![Tela com o formulário de nova transferência e o extrato](docs/tela.png)
 
+## Versão no ar
+
+- **Aplicação:** https://agendamento-transferencias.onrender.com
+- **Documentação da API (Swagger):** https://agendamento-transferencias-api.onrender.com
+
+A hospedagem é gratuita: depois de 15 minutos sem uso, a API é desligada e leva cerca de 1 minuto para voltar. Quando isso acontece, os agendamentos são apagados.
+
 ## Como rodar
 
 Você precisa de **JDK 11** e **Node.js 22**. A API também foi testada com o JDK 21, compilando para o Java 11. O Maven não precisa ser instalado, porque o projeto traz o Maven Wrapper.
 
-**1. API**, em http://localhost:8080:
+**1. API**, em http://localhost:8080, que abre a documentação no Swagger:
 
 ```bash
 cd backend
@@ -36,7 +43,7 @@ No Prompt de Comando do Windows, use `mvnw.cmd` no lugar de `./mvnw`. Os agendam
 | Só os de integração | `backend/` | `./mvnw verify -DskipUnitTests` |
 | Testes do front | `frontend/` | `npm test` |
 
-O GitHub Actions roda os testes da API e do front, além do build do front, em cada pull request.
+O GitHub Actions roda os testes da API e do front, além do build do front, em cada pull request. A `main` só aceita mudanças com tudo passando.
 
 ## Cálculo da taxa
 
@@ -100,6 +107,8 @@ Exemplo de agendamento (troque a data por uma entre 11 e 20 dias a partir de hoj
 
 **Spring Boot 2.7.** É a última linha compatível com Java 11, exigido no enunciado; a versão 3 pede Java 17. Em contrapartida, o suporte gratuito da 2.7 já terminou, então em um projeto novo eu usaria uma versão mais recente do Java e do Spring Boot.
 
+**Deploy descrito em código.** O `render.yaml` define os dois serviços, que só são publicados depois dos testes. O front é um site estático separado da API, para abrir na hora mesmo quando ela está desligada.
+
 ## O que assumi
 
 O enunciado não define estes pontos:
@@ -116,5 +125,6 @@ O enunciado não define estes pontos:
 | API | Java 11, Spring Boot 2.7.18 (Web, Data JPA, Validation), H2, Maven |
 | Front | Vue 3.5, TypeScript 6, Vite 8, Tailwind CSS 4, ícones Lucide |
 | Testes | JUnit 5, Mockito, AssertJ e MockMvc na API; Vitest e Vue Test Utils no front |
-| CI | GitHub Actions |
+| Documentação da API | Swagger UI, com springdoc-openapi |
+| CI e deploy | GitHub Actions, Docker e Render |
 | Apoio | Assistente de IA na escrita do código, dos testes e da documentação, com as decisões avaliadas por mim |
