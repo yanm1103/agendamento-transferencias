@@ -39,6 +39,7 @@
 }
 
 @theme inline {
+  --color-brand: #004d3a;
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
   --color-page: var(--page);
   --color-card: var(--card);
