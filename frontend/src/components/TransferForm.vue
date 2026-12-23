@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 
-import { ApiRequestError, scheduleTransfer, type NewTransfer } from '../api/transfers'
+import { ApiRequestError, getDateRange, scheduleTransfer, type DateRange, type NewTransfer } from '../api/transfers'
 import { useFeeSimulation } from '../composables/useFeeSimulation'
 import AccountInput from './AccountInput.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
@@ -18,6 +18,14 @@ const amountInCents = ref(0)
 const transferDate = ref('')
 
 const { simulation, error: feeError, loading: simulating, refresh } = useFeeSimulation(amountInCents, transferDate)
+
+const dateRange = ref<DateRange | null>(null)
+
+// O limite do calendário é só uma ajuda, pois ainda é possível digitar outra data. Se ele não carregar,
+// o formulário continua funcionando, e a API recusa a data sem taxa
+onMounted(async () => {
+  dateRange.value = await getDateRange().catch(() => null)
+})
 
 const fieldErrors = ref<Record<string, string>>({})
 const submitError = ref('')
@@ -108,7 +116,7 @@ function clear() {
           <MoneyInput id="amount" v-model="amountInCents" :aria-invalid="invalid" :aria-describedby="describedBy" />
         </FormField>
         <FormField id="transfer-date" v-slot="{ invalid, describedBy }" label="Data da transferência" :error="fieldErrors.transferDate">
-          <DateInput id="transfer-date" v-model="transferDate" :aria-invalid="invalid" :aria-describedby="describedBy" />
+          <DateInput id="transfer-date" v-model="transferDate" :min="dateRange?.firstDate" :max="dateRange?.lastDate" :aria-invalid="invalid" :aria-describedby="describedBy" />
         </FormField>
       </div>
       <FeeSummary :amount-in-cents="amountInCents" :simulation="simulation" :loading="simulating" :error="feeError" />

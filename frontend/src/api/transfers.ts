@@ -3,6 +3,11 @@ export interface Simulation {
   totalAmount: number
 }
 
+export interface DateRange {
+  firstDate: string
+  lastDate: string
+}
+
 export interface Transfer {
   id: number
   sourceAccount: string
@@ -34,6 +39,10 @@ export class ApiRequestError extends Error {
 }
 
 const BASE_PATH = '/api/transfers'
+
+export function getDateRange(): Promise<DateRange> {
+  return send('/date-range')
+}
 
 export function simulateFee(amount: number, transferDate: string, signal?: AbortSignal): Promise<Simulation> {
   return send('/simulation', { method: 'POST', body: JSON.stringify({ amount, transferDate }), signal })
