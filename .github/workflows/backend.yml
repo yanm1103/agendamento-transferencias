@@ -19,9 +19,9 @@ jobs:
       matrix:
         include:
           - name: Unit tests
-            command: ./mvnw -B -ntp test
+            command: ./mvnw -B test
           - name: Integration tests
-            command: ./mvnw -B -ntp verify -DskipUnitTests
+            command: ./mvnw -B verify -DskipUnitTests
     defaults:
       run:
         working-directory: backend
@@ -31,5 +31,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 11
-          cache: maven
+      # Um cache para cada tipo de teste pois eles baixam plugins diferentes. Com um só, o primeiro job a
+      # terminar salvava um cache incompleto, e o que faltava era baixado de novo em toda execução
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ matrix.name }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties') }}
       - run: ${{ matrix.command }}
