@@ -13,6 +13,7 @@ public class TransferResponse {
     private final String destinationAccount;
     private final BigDecimal amount;
     private final BigDecimal fee;
+    private final FeeRuleResponse feeRule;
     private final BigDecimal totalAmount;
     private final LocalDate transferDate;
     private final Instant scheduledAt;
@@ -23,6 +24,7 @@ public class TransferResponse {
         this.destinationAccount = transfer.getDestinationAccount();
         this.amount = transfer.getAmount();
         this.fee = transfer.getFee();
+        this.feeRule = FeeRuleResponse.from(transfer.getFeeRule());
         this.totalAmount = transfer.getAmount().add(transfer.getFee());
         this.transferDate = transfer.getTransferDate();
         this.scheduledAt = transfer.getScheduledAt();
@@ -50,6 +52,10 @@ public class TransferResponse {
 
     public BigDecimal getFee() {
         return fee;
+    }
+
+    public FeeRuleResponse getFeeRule() {
+        return feeRule;
     }
 
     public BigDecimal getTotalAmount() {

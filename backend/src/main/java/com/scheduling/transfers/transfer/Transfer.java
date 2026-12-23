@@ -5,11 +5,15 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 import javax.persistence.Column;
+import javax.persistence.Embedded;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+
+import com.scheduling.transfers.fee.CalculatedFee;
+import com.scheduling.transfers.fee.FeeRule;
 
 @Entity
 @Table(name = "transfers")
@@ -35,6 +39,9 @@ public class Transfer {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal fee;
 
+    @Embedded
+    private FeeRule feeRule;
+
     // Usando LocalDate aqui pois é um dia do calendário, sem hora. Converter entre fusos poderia mudar o dia
     @Column(nullable = false)
     private LocalDate transferDate;
@@ -47,12 +54,13 @@ public class Transfer {
     protected Transfer() {
     }
 
-    public Transfer(String sourceAccount, String destinationAccount, BigDecimal amount, BigDecimal fee,
+    public Transfer(String sourceAccount, String destinationAccount, BigDecimal amount, CalculatedFee fee,
                     LocalDate transferDate, Instant scheduledAt) {
         this.sourceAccount = sourceAccount;
         this.destinationAccount = destinationAccount;
         this.amount = amount;
-        this.fee = fee;
+        this.fee = fee.getAmount();
+        this.feeRule = fee.getRule();
         this.transferDate = transferDate;
         this.scheduledAt = scheduledAt;
     }
@@ -75,6 +83,10 @@ public class Transfer {
 
     public BigDecimal getFee() {
         return fee;
+    }
+
+    public FeeRule getFeeRule() {
+        return feeRule;
     }
 
     public LocalDate getTransferDate() {

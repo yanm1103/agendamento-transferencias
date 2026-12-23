@@ -63,6 +63,8 @@ class TransferApiIT {
         send("/api/transfers/simulation", "{'amount': 1000.00, 'transferDate': '2026-12-23'}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fee").value(28.00))
+                .andExpect(jsonPath("$.feeRule.fixedAmount").value(3.00))
+                .andExpect(jsonPath("$.feeRule.percentage").value(2.5))
                 .andExpect(jsonPath("$.totalAmount").value(1028.00));
 
         expectSavedTransfers(0);
@@ -82,6 +84,9 @@ class TransferApiIT {
                 .andExpect(jsonPath("$[0].destinationAccount").value("0000000003"))
                 .andExpect(jsonPath("$[0].amount").value(1000.00))
                 .andExpect(jsonPath("$[0].fee").value(12.00))
+                .andExpect(jsonPath("$[0].feeRule.fromDay").value(1))
+                .andExpect(jsonPath("$[0].feeRule.toDay").value(10))
+                .andExpect(jsonPath("$[0].feeRule.fixedAmount").value(12.00))
                 .andExpect(jsonPath("$[0].totalAmount").value(1012.00))
                 .andExpect(jsonPath("$[0].transferDate").value("2027-01-02"))
                 .andExpect(jsonPath("$[0].scheduledAt").value("2026-12-24T01:00:00Z"))
