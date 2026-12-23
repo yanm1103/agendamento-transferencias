@@ -1,6 +1,7 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:transfers
+    # O Spring controla o fechamento do banco, para o H2 não fechá-lo antes da hora ao desligar a aplicação
+    url: jdbc:h2:mem:transfers;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
   jpa:
     open-in-view: false
     properties:
