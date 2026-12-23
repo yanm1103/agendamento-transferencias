@@ -3,6 +3,9 @@ spring:
     url: jdbc:h2:mem:transfers
   jpa:
     open-in-view: false
+    properties:
+      # Gravando em UTC pois, sem isso, o horário salvo dependeria do fuso da máquina
+      hibernate.jdbc.time_zone: UTC
 
 # Taxa = valor fixo (fixed-amount) + percentual (percentage) sobre o valor transferido.
 # Os dias são contados entre o agendamento e a transferência, incluindo os dois limites da faixa.
