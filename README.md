@@ -104,7 +104,7 @@ Exemplo de agendamento (troque a data por uma entre 11 e 20 dias a partir de hoj
 
 O enunciado não define estes pontos:
 
-- A conta tem exatamente 10 dígitos numéricos.
+- Cada `X` do padrão da conta (`XXXXXXXXXX`) é um número. O enunciado define as 10 posições, mas não diz se letras são aceitas.
 - As contas de origem e destino devem ser diferentes.
 - A taxa é somada ao valor da transferência, e não descontada dele.
 - Os dias são contados pelo calendário: agendar às 23h para o dia seguinte conta como 1 dia.
