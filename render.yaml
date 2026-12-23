@@ -1,0 +1,31 @@
+# Infraestrutura no Render (Blueprint): https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: agendamento-transferencias-api
+    runtime: docker
+    plan: free
+    region: virginia
+    rootDir: backend
+    healthCheckPath: /api/transfers/date-range
+    # Só publica depois que todos os testes do GitHub Actions passam
+    autoDeployTrigger: checksPass
+
+  # Separado da API para a tela e o aviso abrirem na hora, mesmo com a API ainda acordando
+  - type: web
+    name: agendamento-transferencias
+    runtime: static
+    rootDir: frontend
+    # Incluindo as dependências de desenvolvimento pois o Vite, que gera o build, é uma delas
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: VITE_DEMO_BANNER
+        value: "true"
+    # Repassando /api para o backend pois, para o navegador, tudo vem do mesmo endereço, e não é preciso liberar CORS
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://agendamento-transferencias-api.onrender.com/api/*
