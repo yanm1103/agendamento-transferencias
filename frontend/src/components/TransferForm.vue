@@ -97,10 +97,10 @@ function clear() {
   <form class="card p-5 sm:p-6" novalidate @submit.prevent="review">
     <h2 class="text-xl font-semibold">Nova transferência</h2>
 
-    <p v-if="succeeded" role="status" class="mt-4 rounded bg-tint px-4 py-3 text-sm font-medium text-accent">
+    <p v-if="succeeded" role="status" class="mt-4 rounded-lg bg-tint px-4 py-3 text-sm font-medium text-accent">
       Transferência agendada.
     </p>
-    <p v-if="submitError" role="alert" class="mt-4 rounded bg-danger-tint px-4 py-3 text-sm text-danger">
+    <p v-if="submitError" role="alert" class="mt-4 rounded-lg bg-danger-tint px-4 py-3 text-sm text-danger">
       {{ submitError }}
     </p>
 
