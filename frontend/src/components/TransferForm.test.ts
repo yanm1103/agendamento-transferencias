@@ -1,0 +1,100 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import TransferForm from './TransferForm.vue'
+
+const fetchMock = vi.fn()
+
+function respond(status: number, body: unknown) {
+  fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }))
+}
+
+async function fill(destinationAccount = '0000000002') {
+  const form = mount(TransferForm)
+  await form.get('#source-account').setValue('0012345678')
+  await form.get('#destination-account').setValue(destinationAccount)
+  await form.get('#amount').setValue('100000')
+  await form.get('#transfer-date').setValue('2027-01-07')
+  await vi.runAllTimersAsync()
+  await flushPromises()
+  return form
+}
+
+function lastBody() {
+  return JSON.parse(fetchMock.mock.lastCall![1].body)
+}
+
+describe('TransferForm', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    fetchMock.mockReset()
+    vi.stubGlobal('fetch', fetchMock)
+    HTMLDialogElement.prototype.showModal = vi.fn()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('shows the fee calculated by the API with a single call', async () => {
+    respond(200, { fee: 82, totalAmount: 1082 })
+    const form = await fill()
+
+    expect(form.text()).toContain('1.082,00')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(lastBody()).toEqual({ amount: 1000, transferDate: '2027-01-07' })
+  })
+
+  it('schedules only after confirmation, sending the fee that was shown', async () => {
+    respond(200, { fee: 82, totalAmount: 1082 })
+    const form = await fill()
+    await form.get('form').trigger('submit')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    respond(201, { id: 1 })
+    await form.get('dialog .button-primary').trigger('click')
+    await flushPromises()
+
+    expect(lastBody()).toMatchObject({ sourceAccount: '0012345678', amount: 1000, expectedFee: 82 })
+    expect(form.emitted('scheduled')).toHaveLength(1)
+    expect(form.text()).toContain('Transferência agendada')
+
+    await form.get('#source-account').setValue('1')
+    expect(form.text()).not.toContain('Transferência agendada')
+  })
+
+  it('alerts and blocks the transfer when no fee applies', async () => {
+    respond(422, { code: 'NO_APPLICABLE_FEE', message: 'Não há taxa aplicável', fields: {} })
+    const form = await fill()
+
+    expect(form.get('[role=alert]').text()).toContain('Não há taxa aplicável')
+    expect(form.get('button[type=submit]').attributes('disabled')).toBeDefined()
+  })
+
+  it('simulates again when the fee changed before the confirmation', async () => {
+    respond(200, { fee: 82, totalAmount: 1082 })
+    const form = await fill()
+    await form.get('form').trigger('submit')
+
+    respond(409, { code: 'FEE_CHANGED', message: 'A taxa mudou', fields: {} })
+    respond(200, { fee: 12, totalAmount: 1012 })
+    await form.get('dialog .button-primary').trigger('click')
+    await flushPromises()
+    await vi.runAllTimersAsync()
+    await flushPromises()
+
+    expect(form.get('[role=alert]').text()).toContain('A taxa mudou')
+    expect(form.text()).toContain('1.012,00')
+    expect(form.find('dialog').exists()).toBe(false)
+  })
+
+  it('does not open the confirmation for the same account', async () => {
+    respond(200, { fee: 82, totalAmount: 1082 })
+    const form = await fill('0012345678')
+    await form.get('form').trigger('submit')
+
+    expect(form.find('dialog').exists()).toBe(false)
+    expect(form.text()).toContain('deve ser diferente')
+  })
+})
