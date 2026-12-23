@@ -14,3 +14,8 @@ fees:
     - { from-day: 21, to-day: 30, fixed-amount: 0.00,  percentage: 6.9 }
     - { from-day: 31, to-day: 40, fixed-amount: 0.00,  percentage: 4.7 }
     - { from-day: 41, to-day: 50, fixed-amount: 0.00,  percentage: 1.7 }
+
+# Usando o nome da região invés de um deslocamento fixo (-03:00) pois a região acompanha mudanças
+# como a volta do horário de verão.
+business:
+  time-zone: America/Sao_Paulo
