@@ -31,10 +31,10 @@ onMounted(loadTransfers)
 
 <template>
   <DemoBanner v-if="showDemoBanner" />
-  <header class="border-b border-line bg-card">
+  <header class="bg-brand text-white">
     <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
       <h1 class="flex items-center gap-3 text-lg font-semibold">
-        <ArrowLeftRight class="size-6 shrink-0 text-accent" aria-hidden="true" />
+        <ArrowLeftRight class="size-6 shrink-0" aria-hidden="true" />
         Agendamento de transferências
       </h1>
       <ThemeToggle />

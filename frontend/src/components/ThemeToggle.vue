@@ -15,7 +15,7 @@ watchEffect(() => {
 <template>
   <button
     type="button"
-    class="flex size-11 items-center justify-center rounded text-accent transition-colors hover:bg-tint"
+    class="flex size-11 items-center justify-center rounded transition-colors hover:bg-white/15 focus-visible:outline-white"
     :aria-label="dark ? 'Usar tema claro' : 'Usar tema escuro'"
     @click="dark = !dark"
   >
