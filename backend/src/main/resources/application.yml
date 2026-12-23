@@ -1,6 +1,13 @@
 # O Render informa a porta pela variável PORT. Na máquina local, vale a 8080
 server:
   port: ${PORT:8080}
+  # O Render recebe em HTTPS e repassa em HTTP. Sem isso, o Swagger chamaria a API por HTTP e o navegador bloquearia
+  forward-headers-strategy: framework
+
+# A raiz da API abre a documentação, para quem acessa o endereço não ver uma página de erro
+springdoc:
+  swagger-ui:
+    use-root-path: true
 
 spring:
   datasource:
