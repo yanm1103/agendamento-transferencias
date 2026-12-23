@@ -3,6 +3,7 @@ import { ArrowLeftRight } from '@lucide/vue'
 import { onMounted, ref } from 'vue'
 
 import { listTransfers, type Transfer } from './api/transfers'
+import AppFooter from './components/AppFooter.vue'
 import DemoBanner from './components/DemoBanner.vue'
 import ThemeToggle from './components/ThemeToggle.vue'
 import TransferForm from './components/TransferForm.vue'
@@ -44,6 +45,7 @@ onMounted(loadTransfers)
       <TransferForm @scheduled="loadTransfers" />
       <TransferStatement :transfers="transfers" :loading="loading" :error="error" @retry="loadTransfers" />
     </main>
-    <DemoBanner v-if="showDemoBanner" class="mt-auto" />
+    <AppFooter class="mt-auto" />
+    <DemoBanner v-if="showDemoBanner" />
   </div>
 </template>
