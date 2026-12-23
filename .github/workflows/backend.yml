@@ -1,0 +1,35 @@
+name: Backend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      # Sem isso, a falha de um tipo de teste cancelaria o outro, e veríamos só parte do resultado
+      fail-fast: false
+      matrix:
+        include:
+          - name: Unit tests
+            command: ./mvnw -B -ntp test
+          - name: Integration tests
+            command: ./mvnw -B -ntp verify -DskipUnitTests
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 11
+          cache: maven
+      - run: ${{ matrix.command }}
