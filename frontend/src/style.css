@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+:root {
+  color-scheme: light;
+  --page: #f4f7f6;
+  --card: #fff;
+  --line: rgba(0, 0, 0, 0.125);
+  --field-line: #7d8b86;
+  --ink: #16211d;
+  --muted: #55645e;
+  --primary: #004d3a;
+  --primary-hover: #003a2c;
+  --accent: #004d3a;
+  --tint: #e8f1ee;
+  --danger: #a3201b;
+  --danger-tint: #fdeeed;
+  --warning-ink: #4d3800;
+  --warning-tint: #ffe58f;
+}
+
+/* No escuro, a cor principal fica mais clara pois o #004d3a quase sumiria sobre o fundo */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0e1513;
+  --card: #18211e;
+  --line: rgba(255, 255, 255, 0.14);
+  --field-line: #7f908a;
+  --ink: #eaf1ee;
+  --muted: #a5b4ae;
+  --primary: #0b7358;
+  --primary-hover: #0d8466;
+  --accent: #6accab;
+  --tint: #1f2e29;
+  --danger: #ffaaa5;
+  --danger-tint: #3b1c1b;
+  --warning-ink: #ffe9a8;
+  --warning-tint: #453508;
+}
+
+@theme inline {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-field-line: var(--field-line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-tint: var(--tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-tint: var(--warning-tint);
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 0.25rem;
+    background-color: var(--card);
+    box-shadow: 0 1px 3px -1px rgba(0, 0, 0, 0.6);
+  }
+
+  .field {
+    @apply h-11 w-full rounded border border-field-line bg-card px-3 text-base text-ink tabular-nums aria-invalid:border-danger;
+  }
+
+  .button-primary {
+    @apply h-11 rounded bg-primary px-5 font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .button-secondary {
+    @apply h-11 rounded border border-field-line px-5 font-semibold text-ink transition-colors hover:bg-tint disabled:opacity-50;
+  }
+}
