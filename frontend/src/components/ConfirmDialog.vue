@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from 'vue'
 
-import type { NewTransfer } from '../api/transfers'
+import type { NewTransfer, Simulation } from '../api/transfers'
 import { formatCurrency, formatDate } from '../utils/format'
+import FeeRow from './FeeRow.vue'
 
-defineProps<{ transfer: NewTransfer; totalAmount: number; submitting: boolean }>()
+defineProps<{ transfer: NewTransfer; simulation: Simulation; submitting: boolean }>()
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
 
 // Usando o <dialog> do navegador pois ele já prende o foco na janela e fecha com Esc
@@ -37,13 +38,10 @@ onMounted(() => dialog.value?.showModal())
         <dt class="text-muted">Valor</dt>
         <dd>{{ formatCurrency(transfer.amount) }}</dd>
       </div>
-      <div class="flex justify-between gap-4">
-        <dt class="text-muted">Taxa</dt>
-        <dd>{{ formatCurrency(transfer.expectedFee) }}</dd>
-      </div>
+      <FeeRow :fee="simulation.fee" :rule="simulation.feeRule" />
       <div class="flex items-baseline justify-between gap-4 font-semibold">
         <dt>Total</dt>
-        <dd class="text-xl">{{ formatCurrency(totalAmount) }}</dd>
+        <dd class="text-xl">{{ formatCurrency(simulation.totalAmount) }}</dd>
       </div>
     </dl>
     <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

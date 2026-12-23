@@ -3,6 +3,7 @@ import { TriangleAlert } from '@lucide/vue'
 
 import type { Simulation } from '../api/transfers'
 import { formatCurrency } from '../utils/format'
+import FeeRow from './FeeRow.vue'
 
 defineProps<{ amountInCents: number; simulation: Simulation | null; loading: boolean; error: string }>()
 </script>
@@ -19,10 +20,7 @@ defineProps<{ amountInCents: number; simulation: Simulation | null; loading: boo
         <dt class="text-muted">Valor</dt>
         <dd>{{ formatCurrency(amountInCents / 100) }}</dd>
       </div>
-      <div class="flex justify-between gap-4">
-        <dt class="text-muted">Taxa</dt>
-        <dd>{{ formatCurrency(simulation.fee) }}</dd>
-      </div>
+      <FeeRow :fee="simulation.fee" :rule="simulation.feeRule" />
       <div class="flex items-baseline justify-between gap-4 pt-1 font-semibold">
         <dt>Total</dt>
         <dd class="text-lg">{{ formatCurrency(simulation.totalAmount) }}</dd>

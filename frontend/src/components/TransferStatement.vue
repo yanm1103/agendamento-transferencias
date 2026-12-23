@@ -3,6 +3,7 @@ import { ArrowRight, CalendarClock } from '@lucide/vue'
 
 import type { Transfer } from '../api/transfers'
 import { formatCurrency, formatDate, formatDateTime } from '../utils/format'
+import FeeRow from './FeeRow.vue'
 
 defineProps<{ transfers: Transfer[]; loading: boolean; error: string }>()
 const emit = defineEmits<{ retry: [] }>()
@@ -39,13 +40,16 @@ const emit = defineEmits<{ retry: [] }>()
           <p class="mt-1.5 text-sm">Transferência em {{ formatDate(transfer.transferDate) }}</p>
           <p class="mt-0.5 text-sm text-muted">Agendada em {{ formatDateTime(transfer.scheduledAt) }}</p>
         </div>
-        <dl class="grid grid-cols-[3rem_minmax(7rem,auto)] gap-x-2 gap-y-0.5 self-start text-sm sm:text-right">
-          <dt class="text-muted">Valor</dt>
-          <dd class="text-right">{{ formatCurrency(transfer.amount) }}</dd>
-          <dt class="text-muted">Taxa</dt>
-          <dd class="text-right">{{ formatCurrency(transfer.fee) }}</dd>
-          <dt class="font-semibold">Total</dt>
-          <dd class="text-right font-semibold">{{ formatCurrency(transfer.totalAmount) }}</dd>
+        <dl class="w-full space-y-0.5 text-sm sm:w-64">
+          <div class="flex justify-between gap-4">
+            <dt class="text-muted">Valor</dt>
+            <dd>{{ formatCurrency(transfer.amount) }}</dd>
+          </div>
+          <FeeRow :fee="transfer.fee" :rule="transfer.feeRule" />
+          <div class="flex justify-between gap-4 font-semibold">
+            <dt>Total</dt>
+            <dd>{{ formatCurrency(transfer.totalAmount) }}</dd>
+          </div>
         </dl>
       </li>
     </ul>

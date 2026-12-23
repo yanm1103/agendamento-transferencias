@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import TransferForm from './TransferForm.vue'
 
+const percentageRule = { fromDay: 11, toDay: 20, fixedAmount: 0, percentage: 8.2 }
+const fixedRule = { fromDay: 1, toDay: 10, fixedAmount: 12, percentage: 0 }
 const fetchMock = vi.fn()
 
 function respond(status: number, body: unknown) {
@@ -50,7 +52,7 @@ describe('TransferForm', () => {
   })
 
   it('shows the fee calculated by the API with a single call', async () => {
-    respond(200, { fee: 82, totalAmount: 1082 })
+    respond(200, { fee: 82, feeRule: percentageRule, totalAmount: 1082 })
     const form = await fill()
 
     expect(form.text()).toContain('1.082,00')
@@ -58,8 +60,21 @@ describe('TransferForm', () => {
     expect(lastBody()).toEqual({ amount: 1000, transferDate: '2027-01-07' })
   })
 
+  it('explains the applied rule when hovering the fee', async () => {
+    respond(200, { fee: 82, feeRule: percentageRule, totalAmount: 1082 })
+    const form = await fill()
+    const tooltip = form.get('[role=tooltip]')
+    expect(form.text()).toContain('(8,2%)')
+    expect(tooltip.attributes('style')).toContain('display: none')
+
+    await form.get('.cursor-help').trigger('mouseenter')
+
+    expect(tooltip.attributes('style') ?? '').not.toContain('display: none')
+    expect(tooltip.text()).toBe('De 11 até 20 dias para a transferência, é aplicada a taxa de 8,2%.')
+  })
+
   it('schedules only after confirmation, sending the fee that was shown', async () => {
-    respond(200, { fee: 82, totalAmount: 1082 })
+    respond(200, { fee: 82, feeRule: percentageRule, totalAmount: 1082 })
     const form = await fill()
     await form.get('form').trigger('submit')
     expect(postCalls()).toHaveLength(1)
@@ -85,12 +100,12 @@ describe('TransferForm', () => {
   })
 
   it('simulates again when the fee changed before the confirmation', async () => {
-    respond(200, { fee: 82, totalAmount: 1082 })
+    respond(200, { fee: 82, feeRule: percentageRule, totalAmount: 1082 })
     const form = await fill()
     await form.get('form').trigger('submit')
 
     respond(409, { code: 'FEE_CHANGED', message: 'A taxa mudou', fields: {} })
-    respond(200, { fee: 12, totalAmount: 1012 })
+    respond(200, { fee: 12, feeRule: fixedRule, totalAmount: 1012 })
     await form.get('dialog .button-primary').trigger('click')
     await flushPromises()
     await vi.runAllTimersAsync()
@@ -102,7 +117,7 @@ describe('TransferForm', () => {
   })
 
   it('does not open the confirmation for the same account', async () => {
-    respond(200, { fee: 82, totalAmount: 1082 })
+    respond(200, { fee: 82, feeRule: percentageRule, totalAmount: 1082 })
     const form = await fill('0012345678')
     await form.get('form').trigger('submit')
 
