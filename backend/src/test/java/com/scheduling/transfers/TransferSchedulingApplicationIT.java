@@ -1,12 +1,12 @@
-package com.agendamento.transferencias;
+package com.scheduling.transfers;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class TransferenciasApplicationIT {
+class TransferSchedulingApplicationIT {
 
     @Test
-    void contextoSobe() {
+    void contextLoads() {
     }
 }

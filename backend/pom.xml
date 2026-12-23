@@ -11,11 +11,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.agendamento</groupId>
-    <artifactId>transferencias</artifactId>
+    <groupId>com.scheduling</groupId>
+    <artifactId>transfer-scheduling</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>agendamento-transferencias</name>
-    <description>API de agendamento de transferências financeiras</description>
+    <name>transfer-scheduling</name>
+    <description>Financial transfer scheduling API</description>
 
     <properties>
         <java.version>11</java.version>
