@@ -67,7 +67,8 @@ async function send<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 
   const body = await response.json().catch(() => null)
-  if (response.ok) return body as T
+  // Conferindo o corpo também pois, enquanto a API acorda, a hospedagem pode responder com uma página HTML
+  if (response.ok && body !== null) return body as T
   if (body?.code) throw new ApiRequestError(body.code, body.message, body.fields)
   throw unavailable()
 }
