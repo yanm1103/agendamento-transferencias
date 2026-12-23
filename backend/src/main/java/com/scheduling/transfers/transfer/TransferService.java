@@ -2,11 +2,14 @@ package com.scheduling.transfers.transfer;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.List;
 
 import com.scheduling.transfers.fee.FeeCalculator;
+import com.scheduling.transfers.fee.FeeProperties;
 import com.scheduling.transfers.fee.FeeRequest;
+import com.scheduling.transfers.transfer.dto.DateRangeResponse;
 import com.scheduling.transfers.transfer.dto.SimulationRequest;
 import com.scheduling.transfers.transfer.dto.TransferRequest;
 import org.springframework.stereotype.Service;
@@ -16,12 +19,23 @@ public class TransferService {
 
     private final TransferRepository repository;
     private final FeeCalculator feeCalculator;
+    private final FeeProperties feeProperties;
     private final Clock clock;
 
-    public TransferService(TransferRepository repository, FeeCalculator feeCalculator, Clock clock) {
+    public TransferService(TransferRepository repository, FeeCalculator feeCalculator,
+                           FeeProperties feeProperties, Clock clock) {
         this.repository = repository;
         this.feeCalculator = feeCalculator;
+        this.feeProperties = feeProperties;
         this.clock = clock;
+    }
+
+    // Calculando a partir das faixas invés de fixar 50 dias aqui pois, se uma faixa nova for criada,
+    // o calendário do front acompanha sozinho
+    public DateRangeResponse findDateRange() {
+        LocalDate today = LocalDate.now(clock);
+        return new DateRangeResponse(
+                today.plusDays(feeProperties.getFirstDay()), today.plusDays(feeProperties.getLastDay()));
     }
 
     public BigDecimal simulateFee(SimulationRequest request) {

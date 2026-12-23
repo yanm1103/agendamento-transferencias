@@ -20,6 +20,10 @@ async function fill(destinationAccount = '0000000002') {
   return form
 }
 
+function postCalls() {
+  return fetchMock.mock.calls.filter(([, options]) => options.method === 'POST')
+}
+
 function lastBody() {
   return JSON.parse(fetchMock.mock.lastCall![1].body)
 }
@@ -29,6 +33,7 @@ describe('TransferForm', () => {
     vi.useFakeTimers()
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
+    respond(200, { firstDate: '2026-12-23', lastDate: '2027-02-11' })
     HTMLDialogElement.prototype.showModal = vi.fn()
   })
 
@@ -37,12 +42,19 @@ describe('TransferForm', () => {
     vi.unstubAllGlobals()
   })
 
+  it('only lets the calendar offer dates that have a fee', async () => {
+    const form = mount(TransferForm)
+    await flushPromises()
+
+    expect(form.get('#transfer-date').attributes()).toMatchObject({ min: '2026-12-23', max: '2027-02-11' })
+  })
+
   it('shows the fee calculated by the API with a single call', async () => {
     respond(200, { fee: 82, totalAmount: 1082 })
     const form = await fill()
 
     expect(form.text()).toContain('1.082,00')
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(postCalls()).toHaveLength(1)
     expect(lastBody()).toEqual({ amount: 1000, transferDate: '2027-01-07' })
   })
 
@@ -50,7 +62,7 @@ describe('TransferForm', () => {
     respond(200, { fee: 82, totalAmount: 1082 })
     const form = await fill()
     await form.get('form').trigger('submit')
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(postCalls()).toHaveLength(1)
 
     respond(201, { id: 1 })
     await form.get('dialog .button-primary').trigger('click')

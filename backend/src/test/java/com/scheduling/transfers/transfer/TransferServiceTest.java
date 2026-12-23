@@ -28,10 +28,12 @@ class TransferServiceTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 23);
 
     private final TransferRepository repository = mock(TransferRepository.class);
+    private final FeeProperties feeProperties = new FeeProperties(List.of(
+            new FeeBracket(0, 0, new BigDecimal("3.00"), new BigDecimal("2.5"))));
     private final TransferService service = new TransferService(
             repository,
-            new FeeCalculator(new FeeProperties(List.of(
-                    new FeeBracket(0, 0, new BigDecimal("3.00"), new BigDecimal("2.5"))))),
+            new FeeCalculator(feeProperties),
+            feeProperties,
             Clock.fixed(NOW, ZoneId.of("America/Sao_Paulo")));
 
     @Test

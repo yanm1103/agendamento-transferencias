@@ -23,6 +23,14 @@ public class FeeProperties {
         return brackets;
     }
 
+    public int getFirstDay() {
+        return brackets.stream().mapToInt(FeeBracket::getFromDay).min().getAsInt();
+    }
+
+    public int getLastDay() {
+        return brackets.stream().mapToInt(FeeBracket::getToDay).max().getAsInt();
+    }
+
     // Validando na inicialização pois, com faixas sobrepostas, um mesmo dia teria duas taxas possíveis.
     // É melhor a aplicação não subir do que cobrar um valor errado sem ninguém perceber.
     private static void rejectOverlaps(List<FeeBracket> brackets) {

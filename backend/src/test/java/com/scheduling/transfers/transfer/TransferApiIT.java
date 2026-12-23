@@ -51,6 +51,14 @@ class TransferApiIT {
     }
 
     @Test
+    void informsTheDatesThatHaveAnApplicableFee() throws Exception {
+        mockMvc.perform(get("/api/transfers/date-range"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.firstDate").value("2026-12-23"))
+                .andExpect(jsonPath("$.lastDate").value("2027-02-11"));
+    }
+
+    @Test
     void simulatesWithoutSaving() throws Exception {
         send("/api/transfers/simulation", "{'amount': 1000.00, 'transferDate': '2026-12-23'}")
                 .andExpect(status().isOk())
