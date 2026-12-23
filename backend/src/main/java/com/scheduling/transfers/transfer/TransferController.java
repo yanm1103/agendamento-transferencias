@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 import javax.validation.Valid;
 
+import com.scheduling.transfers.transfer.dto.DateRangeResponse;
 import com.scheduling.transfers.transfer.dto.SimulationRequest;
 import com.scheduling.transfers.transfer.dto.SimulationResponse;
 import com.scheduling.transfers.transfer.dto.TransferRequest;
@@ -25,6 +26,11 @@ public class TransferController {
 
     public TransferController(TransferService service) {
         this.service = service;
+    }
+
+    @GetMapping("/date-range")
+    public DateRangeResponse findDateRange() {
+        return service.findDateRange();
     }
 
     @PostMapping("/simulation")
