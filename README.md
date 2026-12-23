@@ -6,7 +6,7 @@ Sistema para agendar transferências financeiras, com cálculo da taxa conforme 
 
 ## Como rodar
 
-Você precisa de **JDK 11** e **Node.js 22**. O Maven não precisa ser instalado, porque o projeto traz o Maven Wrapper.
+Você precisa de **JDK 11** e **Node.js 22**. A API também foi testada com o JDK 21, compilando para o Java 11. O Maven não precisa ser instalado, porque o projeto traz o Maven Wrapper.
 
 **1. API**, em http://localhost:8080:
 
