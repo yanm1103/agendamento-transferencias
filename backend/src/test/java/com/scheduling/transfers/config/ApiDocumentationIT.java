@@ -34,4 +34,12 @@ class ApiDocumentationIT {
                 .andExpect(jsonPath("$.servers[0].url").value("https://api.example.com"))
                 .andExpect(jsonPath("$.paths['/api/transfers'].post").exists());
     }
+
+    @Test
+    void showsARealFieldNameInTheErrorExample() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.components.schemas.ApiError.properties.fields.example.sourceAccount")
+                        .value("A conta de origem deve ter 10 dígitos"));
+    }
 }
