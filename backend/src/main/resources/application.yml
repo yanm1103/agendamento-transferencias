@@ -1,8 +1,12 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:transfers
+    # O Spring controla o fechamento do banco, para o H2 não fechá-lo antes da hora ao desligar a aplicação
+    url: jdbc:h2:mem:transfers;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
   jpa:
     open-in-view: false
+    properties:
+      # Gravando em UTC pois, sem isso, o horário salvo dependeria do fuso da máquina
+      hibernate.jdbc.time_zone: UTC
 
 # Taxa = valor fixo (fixed-amount) + percentual (percentage) sobre o valor transferido.
 # Os dias são contados entre o agendamento e a transferência, incluindo os dois limites da faixa.
