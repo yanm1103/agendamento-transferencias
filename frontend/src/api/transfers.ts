@@ -1,5 +1,13 @@
+export interface FeeRule {
+  fromDay: number
+  toDay: number
+  fixedAmount: number
+  percentage: number
+}
+
 export interface Simulation {
   fee: number
+  feeRule: FeeRule
   totalAmount: number
 }
 
@@ -14,6 +22,7 @@ export interface Transfer {
   destinationAccount: string
   amount: number
   fee: number
+  feeRule: FeeRule
   totalAmount: number
   transferDate: string
   scheduledAt: string

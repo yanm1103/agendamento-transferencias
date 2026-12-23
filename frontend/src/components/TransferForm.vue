@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 
-import { ApiRequestError, getDateRange, scheduleTransfer, type DateRange, type NewTransfer } from '../api/transfers'
+import { ApiRequestError, getDateRange, scheduleTransfer, type DateRange, type NewTransfer, type Simulation } from '../api/transfers'
 import { useFeeSimulation } from '../composables/useFeeSimulation'
 import AccountInput from './AccountInput.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
@@ -31,7 +31,7 @@ const fieldErrors = ref<Record<string, string>>({})
 const submitError = ref('')
 const succeeded = ref(false)
 const submitting = ref(false)
-const pending = ref<NewTransfer | null>(null)
+const pending = ref<{ transfer: NewTransfer; simulation: Simulation } | null>(null)
 
 // Ao começar outra transferência, a mensagem de sucesso da anterior deixa de fazer sentido
 watch([sourceAccount, destinationAccount, amountInCents, transferDate], (values) => {
@@ -58,11 +58,14 @@ function review() {
   succeeded.value = false
   if (!validate() || !simulation.value) return
   pending.value = {
-    sourceAccount: sourceAccount.value,
-    destinationAccount: destinationAccount.value,
-    amount: amountInCents.value / 100,
-    transferDate: transferDate.value,
-    expectedFee: simulation.value.fee,
+    simulation: simulation.value,
+    transfer: {
+      sourceAccount: sourceAccount.value,
+      destinationAccount: destinationAccount.value,
+      amount: amountInCents.value / 100,
+      transferDate: transferDate.value,
+      expectedFee: simulation.value.fee,
+    },
   }
 }
 
@@ -70,7 +73,7 @@ async function confirm() {
   if (!pending.value) return
   submitting.value = true
   try {
-    await scheduleTransfer(pending.value)
+    await scheduleTransfer(pending.value.transfer)
     clear()
     succeeded.value = true
     emit('scheduled')
@@ -127,8 +130,8 @@ function clear() {
 
   <ConfirmDialog
     v-if="pending"
-    :transfer="pending"
-    :total-amount="simulation?.totalAmount ?? 0"
+    :transfer="pending.transfer"
+    :simulation="pending.simulation"
     :submitting="submitting"
     @confirm="confirm"
     @cancel="pending = null"

@@ -36,7 +36,7 @@ class FeeCalculatorTest {
             "41, 17.00", "50, 17.00"
     })
     void appliesTheBracketAtItsLimits(int days, BigDecimal expectedFee) {
-        assertThat(calculator.calculate(request("1000.00", days))).isEqualTo(expectedFee);
+        assertThat(calculator.calculate(request("1000.00", days)).getAmount()).isEqualTo(expectedFee);
     }
 
     @ParameterizedTest
@@ -47,9 +47,19 @@ class FeeCalculatorTest {
     }
 
     @Test
+    void informsTheRuleThatWasApplied() {
+        FeeRule rule = calculator.calculate(request("1000.00", 15)).getRule();
+
+        assertThat(rule.getFromDay()).isEqualTo(11);
+        assertThat(rule.getToDay()).isEqualTo(20);
+        assertThat(rule.getFixedAmount()).isEqualTo("0.00");
+        assertThat(rule.getPercentage()).isEqualTo("8.2");
+    }
+
+    @Test
     void roundsHalfUp() {
         // 5,00 x 2,5% = 0,125, que somado aos 3,00 fixos dá 3,125
-        assertThat(calculator.calculate(request("5.00", 0))).isEqualTo("3.13");
+        assertThat(calculator.calculate(request("5.00", 0)).getAmount()).isEqualTo("3.13");
     }
 
     private static FeeRequest request(String amount, int days) {

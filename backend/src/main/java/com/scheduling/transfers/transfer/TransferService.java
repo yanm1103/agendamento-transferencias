@@ -1,11 +1,11 @@
 package com.scheduling.transfers.transfer;
 
-import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.util.List;
 
+import com.scheduling.transfers.fee.CalculatedFee;
 import com.scheduling.transfers.fee.FeeCalculator;
 import com.scheduling.transfers.fee.FeeProperties;
 import com.scheduling.transfers.fee.FeeRequest;
@@ -38,7 +38,7 @@ public class TransferService {
                 today.plusDays(feeProperties.getFirstDay()), today.plusDays(feeProperties.getLastDay()));
     }
 
-    public BigDecimal simulateFee(SimulationRequest request) {
+    public CalculatedFee simulateFee(SimulationRequest request) {
         return feeCalculator.calculate(
                 new FeeRequest(request.getAmount(), request.getTransferDate(), ZonedDateTime.now(clock)));
     }
@@ -51,13 +51,13 @@ public class TransferService {
         // Lendo o relógio uma única vez aqui pois duas leituras poderiam cair em dias diferentes na virada da
         // meia-noite, e a taxa não corresponderia ao momento gravado
         ZonedDateTime now = ZonedDateTime.now(clock);
-        BigDecimal fee = feeCalculator.calculate(
+        CalculatedFee fee = feeCalculator.calculate(
                 new FeeRequest(request.getAmount(), request.getTransferDate(), now));
 
         // Usando compareTo invés de equals aqui pois, em BigDecimal, equals também compara as casas decimais.
         // Por exemplo, 12.0 e 12.00 seriam considerados diferentes
-        if (fee.compareTo(request.getExpectedFee()) != 0) {
-            throw new FeeChangedException(request.getExpectedFee(), fee);
+        if (fee.getAmount().compareTo(request.getExpectedFee()) != 0) {
+            throw new FeeChangedException(request.getExpectedFee(), fee.getAmount());
         }
 
         return repository.save(new Transfer(request.getSourceAccount(), request.getDestinationAccount(),

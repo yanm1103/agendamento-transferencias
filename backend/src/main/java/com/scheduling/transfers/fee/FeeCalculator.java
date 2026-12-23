@@ -16,7 +16,7 @@ public class FeeCalculator {
         this.properties = properties;
     }
 
-    public BigDecimal calculate(FeeRequest request) {
+    public CalculatedFee calculate(FeeRequest request) {
         FeeBracket bracket = findBracket(request.daysUntilTransfer());
         BigDecimal percentageFee = request.getAmount()
                 .multiply(bracket.getPercentage())
@@ -24,9 +24,10 @@ public class FeeCalculator {
 
         // Arredondando só no final pois arredondar a cada etapa acumularia diferenças de centavos.
         // HALF_UP é o arredondamento que as pessoas esperam: 0,125 vira 0,13
-        return bracket.getFixedAmount()
+        BigDecimal amount = bracket.getFixedAmount()
                 .add(percentageFee)
                 .setScale(CURRENCY_SCALE, RoundingMode.HALF_UP);
+        return new CalculatedFee(amount, FeeRule.from(bracket));
     }
 
     private FeeBracket findBracket(long days) {
