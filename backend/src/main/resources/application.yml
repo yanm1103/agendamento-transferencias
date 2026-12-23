@@ -3,3 +3,14 @@ spring:
     url: jdbc:h2:mem:transfers
   jpa:
     open-in-view: false
+
+# Taxa = valor fixo (fixed-amount) + percentual (percentage) sobre o valor transferido.
+# Os dias são contados entre o agendamento e a transferência, incluindo os dois limites da faixa.
+fees:
+  brackets:
+    - { from-day: 0,  to-day: 0,  fixed-amount: 3.00,  percentage: 2.5 }
+    - { from-day: 1,  to-day: 10, fixed-amount: 12.00, percentage: 0.0 }
+    - { from-day: 11, to-day: 20, fixed-amount: 0.00,  percentage: 8.2 }
+    - { from-day: 21, to-day: 30, fixed-amount: 0.00,  percentage: 6.9 }
+    - { from-day: 31, to-day: 40, fixed-amount: 0.00,  percentage: 4.7 }
+    - { from-day: 41, to-day: 50, fixed-amount: 0.00,  percentage: 1.7 }
