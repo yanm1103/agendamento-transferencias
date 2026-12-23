@@ -1,6 +1,6 @@
 # Agendamento de transferências
 
-Sistema para agendar transferências financeiras, com cálculo da taxa conforme a data e extrato de todos os agendamentos.
+Sistema para agendar transferências financeiras, com cálculo da taxa conforme a data e extrato de todos os agendamentos, com busca e filtros.
 
 ![Tela com o formulário de nova transferência e o extrato](docs/tela.png)
 
@@ -98,6 +98,10 @@ Exemplo de agendamento (troque a data por uma entre 11 e 20 dias a partir de hoj
 **Regra de taxa só na API.** O front consulta a simulação em vez de repetir o cálculo, e assim os dois nunca divergem.
 
 **Taxa conferida na confirmação.** A taxa pode mudar entre a simulação e a confirmação, por exemplo na virada do dia. Nesse caso, a API recusa e o usuário confirma de novo, já vendo o novo valor.
+
+**Regra da taxa gravada com o agendamento.** Além do valor, ficam registrados a faixa de dias, o valor fixo e o percentual usados. Se a tabela mudar, o extrato continua explicando corretamente os agendamentos antigos.
+
+**Filtros do extrato no navegador.** A API já devolve o extrato completo, então filtrar na tela é imediato e não gera novas chamadas. Com paginação, o filtro passaria para a API.
 
 **DTOs separados da entidade.** O cliente não consegue definir a taxa nem o momento do agendamento, que são sempre do servidor.
 
