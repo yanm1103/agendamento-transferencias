@@ -30,18 +30,20 @@ onMounted(loadTransfers)
 </script>
 
 <template>
-  <DemoBanner v-if="showDemoBanner" />
-  <header class="bg-brand text-white">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-      <h1 class="flex items-center gap-3 text-lg font-semibold">
-        <ArrowLeftRight class="size-6 shrink-0" aria-hidden="true" />
-        Agendamento de transferências
-      </h1>
-      <ThemeToggle />
-    </div>
-  </header>
-  <main class="mx-auto grid max-w-6xl items-start gap-6 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-    <TransferForm @scheduled="loadTransfers" />
-    <TransferStatement :transfers="transfers" :loading="loading" :error="error" @retry="loadTransfers" />
-  </main>
+  <div class="flex min-h-dvh flex-col">
+    <header class="bg-brand text-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        <h1 class="flex items-center gap-3 text-lg font-semibold">
+          <ArrowLeftRight class="size-6 shrink-0" aria-hidden="true" />
+          Agendamento de transferências
+        </h1>
+        <ThemeToggle />
+      </div>
+    </header>
+    <main class="mx-auto grid w-full max-w-6xl items-start gap-6 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <TransferForm @scheduled="loadTransfers" />
+      <TransferStatement :transfers="transfers" :loading="loading" :error="error" @retry="loadTransfers" />
+    </main>
+    <DemoBanner v-if="showDemoBanner" class="mt-auto" />
+  </div>
 </template>
