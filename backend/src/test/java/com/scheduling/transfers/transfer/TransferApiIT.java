@@ -1,5 +1,6 @@
 package com.scheduling.transfers.transfer;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -9,6 +10,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Collections;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,10 +29,13 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 class TransferApiIT {
+
+    private static final String KEY = "3b241101-e2bb-4255-8caf-4136c566a962";
 
     @TestConfiguration
     static class FixedClockConfig {
@@ -127,6 +136,60 @@ class TransferApiIT {
     }
 
     @Test
+    void savesOnlyOnceWhenTheSameAttemptIsRepeated() throws Exception {
+        scheduleWithKey(KEY, "0000000002").andExpect(status().isCreated());
+        scheduleWithKey(KEY, "0000000002")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(repository.findAll().get(0).getId()));
+
+        expectSavedTransfers(1);
+    }
+
+    @Test
+    void savesEqualTransfersWhenTheyAreDifferentAttempts() throws Exception {
+        scheduleWithKey(KEY, "0000000002").andExpect(status().isCreated());
+        scheduleWithKey("7f0c2a52-6d0b-4f1e-8a55-0d8f7b1f3c11", "0000000002").andExpect(status().isCreated());
+        scheduleWithKey(null, "0000000002").andExpect(status().isCreated());
+        scheduleWithKey(null, "0000000002").andExpect(status().isCreated());
+
+        expectSavedTransfers(4);
+    }
+
+    @Test
+    void savesOnlyOnceWhenAttemptsArriveTogether() throws Exception {
+        int attempts = 8;
+        ExecutorService executor = Executors.newFixedThreadPool(attempts);
+        try {
+            Callable<Integer> attempt =
+                    () -> scheduleWithKey(KEY, "0000000002").andReturn().getResponse().getStatus();
+            for (Future<Integer> status : executor.invokeAll(Collections.nCopies(attempts, attempt))) {
+                assertThat(status.get()).isEqualTo(201);
+            }
+        } finally {
+            executor.shutdown();
+        }
+
+        expectSavedTransfers(1);
+    }
+
+    @Test
+    void rejectsAKeyAlreadyUsedForAnotherTransfer() throws Exception {
+        scheduleWithKey(KEY, "0000000002").andExpect(status().isCreated());
+        scheduleWithKey(KEY, "0000000003")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("IDEMPOTENCY_KEY_REUSED"));
+
+        expectSavedTransfers(1);
+    }
+
+    @Test
+    void rejectsAnInvalidKey() throws Exception {
+        scheduleWithKey("abc", "0000000002")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_IDEMPOTENCY_KEY"));
+    }
+
+    @Test
     void reportsEveryInvalidField() throws Exception {
         send("/api/transfers", "{'sourceAccount': '123', 'destinationAccount': '12345678AB', 'amount': 0}")
                 .andExpect(status().isBadRequest())
@@ -152,16 +215,30 @@ class TransferApiIT {
 
     private ResultActions schedule(String source, String destination, String date, String expectedFee)
             throws Exception {
-        return send("/api/transfers", String.format(
+        return send("/api/transfers", transferJson(source, destination, date, expectedFee));
+    }
+
+    private ResultActions scheduleWithKey(String key, String destination) throws Exception {
+        MockHttpServletRequestBuilder request =
+                jsonPost("/api/transfers", transferJson("0000000001", destination, "2026-12-23", "28.00"));
+        return mockMvc.perform(key == null ? request : request.header("Idempotency-Key", key));
+    }
+
+    private static String transferJson(String source, String destination, String date, String expectedFee) {
+        return String.format(
                 "{'sourceAccount': '%s', 'destinationAccount': '%s', 'amount': 1000.00, "
                         + "'transferDate': '%s', 'expectedFee': %s}",
-                source, destination, date, expectedFee));
+                source, destination, date, expectedFee);
     }
 
     private ResultActions send(String path, String json) throws Exception {
-        return mockMvc.perform(post(path)
+        return mockMvc.perform(jsonPost(path, json));
+    }
+
+    private static MockHttpServletRequestBuilder jsonPost(String path, String json) {
+        return post(path)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json.replace('\'', '"')));
+                .content(json.replace('\'', '"'));
     }
 
     private void expectSavedTransfers(int count) throws Exception {
