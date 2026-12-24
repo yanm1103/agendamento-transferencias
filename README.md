@@ -83,11 +83,13 @@ Exemplo de agendamento (troque a data por uma entre 11 e 20 dias a partir de hoj
 
 `expectedFee` é a taxa que o usuário viu na simulação. O servidor a usa só para comparar com a que ele mesmo calcula.
 
+O cabeçalho opcional `Idempotency-Key` recebe um UUID que identifica a tentativa. Repetir a mesma chave devolve o agendamento já gravado, sem criar outro.
+
 | Status | Quando acontece |
 |---|---|
-| 400 | Campo ausente ou em formato inválido |
+| 400 | Campo ausente ou em formato inválido, ou `Idempotency-Key` que não é um UUID |
 | 409 | A taxa mudou entre a simulação e a confirmação |
-| 422 | Não há taxa aplicável, ou as contas de origem e destino são iguais |
+| 422 | Não há taxa aplicável, as contas de origem e destino são iguais, ou a `Idempotency-Key` já foi usada em outra transferência |
 
 ## Decisões arquiteturais
 
@@ -98,6 +100,8 @@ Exemplo de agendamento (troque a data por uma entre 11 e 20 dias a partir de hoj
 **Regra de taxa só na API.** O front consulta a simulação em vez de repetir o cálculo, e assim os dois nunca divergem.
 
 **Taxa conferida na confirmação.** A taxa pode mudar entre a simulação e a confirmação, por exemplo na virada do dia. Nesse caso, a API recusa e o usuário confirma de novo, já vendo o novo valor.
+
+**Repetir não duplica.** Se a conexão cair depois de a API gravar e antes de responder, o usuário não sabe se deu certo. O front envia a mesma `Idempotency-Key` ao tentar de novo, e a API devolve o agendamento original. Uma restrição única no banco cobre duas tentativas simultâneas.
 
 **Regra da taxa gravada com o agendamento.** Além do valor, ficam registrados a faixa de dias, o valor fixo e o percentual usados. Se a tabela mudar, o extrato continua explicando corretamente os agendamentos antigos.
 
