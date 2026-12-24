@@ -33,9 +33,14 @@ const succeeded = ref(false)
 const submitting = ref(false)
 const pending = ref<{ transfer: NewTransfer; simulation: Simulation } | null>(null)
 
+// Identifica a transferência que está no formulário. Se a resposta da API se perder, confirmar de novo envia a mesma
+// chave, e a API devolve o que já gravou invés de agendar duas vezes
+let idempotencyKey = crypto.randomUUID()
+
 // Ao começar outra transferência, a mensagem de sucesso da anterior deixa de fazer sentido
 watch([sourceAccount, destinationAccount, amountInCents, transferDate], (values) => {
   if (values.some(Boolean)) succeeded.value = false
+  idempotencyKey = crypto.randomUUID()
 })
 
 // Validando aqui só para dar retorno imediato. Quem garante as regras é a API, que valida tudo de novo
@@ -77,7 +82,7 @@ async function confirm() {
   if (!pending.value) return
   submitting.value = true
   try {
-    await scheduleTransfer(pending.value.transfer)
+    await scheduleTransfer(pending.value.transfer, idempotencyKey)
     clear()
     succeeded.value = true
     emit('scheduled')

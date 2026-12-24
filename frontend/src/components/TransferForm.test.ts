@@ -91,6 +91,31 @@ describe('TransferForm', () => {
     expect(form.text()).not.toContain('Transferência agendada')
   })
 
+  it('repeats the key when retrying, and changes it for another transfer', async () => {
+    const simulation = { fee: 82, feeRule: percentageRule, totalAmount: 1082 }
+    respond(200, simulation)
+    const form = await fill()
+
+    async function confirm() {
+      await form.get('form').trigger('submit')
+      await form.get('dialog .button-primary').trigger('click')
+      await flushPromises()
+      return fetchMock.mock.lastCall![1].headers['Idempotency-Key']
+    }
+
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    const firstKey = await confirm()
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    const retryKey = await confirm()
+    await form.get('#destination-account').setValue('0000000003')
+    respond(201, { id: 1 })
+    const otherKey = await confirm()
+
+    expect(firstKey).toMatch(/^[0-9a-f-]{36}$/)
+    expect(retryKey).toBe(firstKey)
+    expect(otherKey).not.toBe(firstKey)
+  })
+
   it('alerts and blocks the transfer when no fee applies', async () => {
     respond(422, { code: 'NO_APPLICABLE_FEE', message: 'Não há taxa aplicável', fields: {} })
     const form = await fill()

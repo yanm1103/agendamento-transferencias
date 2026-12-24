@@ -50,12 +50,17 @@ public class Transfer {
     @Column(nullable = false)
     private Instant scheduledAt;
 
+    // A restrição única fica no banco pois só ele barra duas tentativas que chegam ao mesmo tempo. A coluna aceita
+    // nulo pois a chave é opcional, e vários nulos não contam como repetidos
+    @Column(unique = true, length = 36)
+    private String idempotencyKey;
+
     // O JPA exige um construtor sem argumentos para montar o objeto a partir do banco
     protected Transfer() {
     }
 
     public Transfer(String sourceAccount, String destinationAccount, BigDecimal amount, CalculatedFee fee,
-                    LocalDate transferDate, Instant scheduledAt) {
+                    LocalDate transferDate, Instant scheduledAt, String idempotencyKey) {
         this.sourceAccount = sourceAccount;
         this.destinationAccount = destinationAccount;
         this.amount = amount;
@@ -63,6 +68,7 @@ public class Transfer {
         this.feeRule = fee.getRule();
         this.transferDate = transferDate;
         this.scheduledAt = scheduledAt;
+        this.idempotencyKey = idempotencyKey;
     }
 
     public Long getId() {
