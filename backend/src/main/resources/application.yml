@@ -9,6 +9,11 @@ springdoc:
   swagger-ui:
     use-root-path: true
 
+# Inclui em cada linha de log o identificador da requisição, o mesmo devolvido no cabeçalho X-Request-Id
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
+
 spring:
   datasource:
     # O Spring controla o fechamento do banco, para o H2 não fechá-lo antes da hora ao desligar a aplicação
