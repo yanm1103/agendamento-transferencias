@@ -2,7 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 
 import { ApiRequestError, getDateRange, scheduleTransfer, type DateRange, type NewTransfer, type Simulation } from '../api/transfers'
-import { useFeeSimulation } from '../composables/useFeeSimulation'
+import { isCompleteDate, useFeeSimulation } from '../composables/useFeeSimulation'
 import AccountInput from './AccountInput.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 import DateInput from './DateInput.vue'
@@ -48,7 +48,11 @@ function validate() {
     errors.destinationAccount = 'A conta de destino deve ser diferente da conta de origem'
   }
   if (amountInCents.value <= 0) errors.amount = 'Informe o valor da transferência'
-  if (!transferDate.value) errors.transferDate = 'Informe a data da transferência'
+  if (!transferDate.value) {
+    errors.transferDate = 'Informe a data da transferência'
+  } else if (!isCompleteDate(transferDate.value)) {
+    errors.transferDate = 'Informe o ano com 4 dígitos'
+  }
   fieldErrors.value = errors
   return Object.keys(errors).length === 0
 }

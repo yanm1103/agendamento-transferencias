@@ -49,6 +49,6 @@ export function useFeeSimulation(amountInCents: Ref<number>, transferDate: Ref<s
 }
 
 // Enquanto a pessoa digita o ano, o navegador já informa datas como 0002-12-25
-function isCompleteDate(date: string) {
+export function isCompleteDate(date: string) {
   return /^[1-9]\d{3}-\d{2}-\d{2}$/.test(date)
 }

@@ -11,12 +11,12 @@ function respond(status: number, body: unknown) {
   fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }))
 }
 
-async function fill(destinationAccount = '0000000002') {
+async function fill(destinationAccount = '0000000002', transferDate = '2027-01-07') {
   const form = mount(TransferForm)
   await form.get('#source-account').setValue('0012345678')
   await form.get('#destination-account').setValue(destinationAccount)
   await form.get('#amount').setValue('100000')
-  await form.get('#transfer-date').setValue('2027-01-07')
+  await form.get('#transfer-date').setValue(transferDate)
   await vi.runAllTimersAsync()
   await flushPromises()
   return form
@@ -114,6 +114,14 @@ describe('TransferForm', () => {
     expect(form.get('[role=alert]').text()).toContain('A taxa mudou')
     expect(form.text()).toContain('1.012,00')
     expect(form.find('dialog').exists()).toBe(false)
+  })
+
+  it('asks for the full year when it was typed with two digits', async () => {
+    const form = await fill('0000000002', '0027-01-07')
+    await form.get('form').trigger('submit')
+
+    expect(form.find('dialog').exists()).toBe(false)
+    expect(form.get('#transfer-date-error').text()).toBe('Informe o ano com 4 dígitos')
   })
 
   it('does not open the confirmation for the same account', async () => {
