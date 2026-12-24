@@ -17,7 +17,7 @@ const destinationAccount = ref('')
 const amountInCents = ref(0)
 const transferDate = ref('')
 
-const { simulation, error: feeError, loading: simulating, refresh } = useFeeSimulation(amountInCents, transferDate)
+const { simulation, error: feeError, canRetry, loading: simulating, refresh } = useFeeSimulation(amountInCents, transferDate)
 
 const dateRange = ref<DateRange | null>(null)
 
@@ -126,7 +126,7 @@ function clear() {
           <DateInput id="transfer-date" v-model="transferDate" :min="dateRange?.firstDate" :max="dateRange?.lastDate" :aria-invalid="invalid" :aria-describedby="describedBy" />
         </FormField>
       </div>
-      <FeeSummary :amount-in-cents="amountInCents" :simulation="simulation" :loading="simulating" :error="feeError" />
+      <FeeSummary :amount-in-cents="amountInCents" :simulation="simulation" :loading="simulating" :error="feeError" :can-retry="canRetry" @retry="refresh" />
     </div>
 
     <button type="submit" class="button-primary mt-5 w-full" :disabled="simulating || !!feeError">Revisar agendamento</button>

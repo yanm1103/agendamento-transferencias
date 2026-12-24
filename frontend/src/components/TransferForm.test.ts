@@ -97,6 +97,21 @@ describe('TransferForm', () => {
 
     expect(form.get('[role=alert]').text()).toContain('Não há taxa aplicável')
     expect(form.get('button[type=submit]').attributes('disabled')).toBeDefined()
+    expect(form.text()).not.toContain('Tentar novamente')
+  })
+
+  it('lets the user retry the simulation after a connection failure', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    const form = await fill()
+
+    respond(200, { fee: 82, feeRule: percentageRule, totalAmount: 1082 })
+    await form.get('[role=alert] button').trigger('click')
+    await vi.runAllTimersAsync()
+    await flushPromises()
+
+    expect(form.find('[role=alert]').exists()).toBe(false)
+    expect(form.text()).toContain('1.082,00')
+    expect(form.get('button[type=submit]').attributes('disabled')).toBeUndefined()
   })
 
   it('simulates again when the fee changed before the confirmation', async () => {
