@@ -85,6 +85,8 @@ Exemplo de agendamento (troque a data por uma entre 11 e 20 dias a partir de hoj
 
 O cabeçalho opcional `Idempotency-Key` recebe um UUID que identifica a tentativa. Repetir a mesma chave devolve o agendamento já gravado, sem criar outro.
 
+Toda resposta traz o cabeçalho `X-Request-Id`, que identifica a requisição nos logs da API.
+
 | Status | Quando acontece |
 |---|---|
 | 400 | Campo ausente ou em formato inválido, ou `Idempotency-Key` que não é um UUID |
@@ -110,6 +112,8 @@ O cabeçalho opcional `Idempotency-Key` recebe um UUID que identifica a tentativ
 **DTOs separados da entidade.** O cliente não consegue definir a taxa nem o momento do agendamento, que são sempre do servidor.
 
 **`BigDecimal` na API e centavos inteiros no front.** Números de ponto flutuante introduzem erro em cálculos com dinheiro.
+
+**Logs com identificador da requisição.** Cada agendamento e cada recusa ficam registrados com o mesmo identificador devolvido em `X-Request-Id`, o que permite ir de um erro no navegador direto ao log. Os números das contas não são registrados. Para um único serviço, isso basta; o OpenTelemetry passaria a compensar com mais serviços ou integrações.
 
 **Datas e fusos.** "Hoje" é definido pelo fuso `America/Sao_Paulo`, e não pelo do servidor, que na nuvem costuma ser UTC. O momento do agendamento é gravado em UTC, e a data da transferência é um dia do calendário, sem hora nem fuso.
 
