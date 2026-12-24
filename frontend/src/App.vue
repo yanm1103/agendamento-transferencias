@@ -18,6 +18,7 @@ const error = ref('')
 
 async function loadTransfers() {
   error.value = ''
+  loading.value = true
   try {
     transfers.value = await listTransfers()
   } catch (cause) {

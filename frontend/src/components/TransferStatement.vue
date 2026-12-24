@@ -68,7 +68,8 @@ const showFields = ref(false)
       <p class="text-sm text-danger">{{ error }}</p>
       <button type="button" class="button-secondary mt-4" @click="emit('retry')">Tentar novamente</button>
     </div>
-    <p v-else-if="loading" class="p-5 text-sm text-muted sm:px-6" role="status">Carregando agendamentos…</p>
+    <!-- Com o extrato já na tela, ele continua visível enquanto atualiza, para não piscar a cada agendamento -->
+    <p v-else-if="loading && !transfers.length" class="p-5 text-sm text-muted sm:px-6" role="status">Carregando agendamentos…</p>
     <div v-else-if="!transfers.length" class="flex flex-col items-center px-6 py-14 text-center">
       <CalendarClock class="size-10 text-accent" :stroke-width="1.5" aria-hidden="true" />
       <p class="mt-4 font-medium">Nenhuma transferência agendada</p>

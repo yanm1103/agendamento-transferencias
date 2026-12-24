@@ -2,7 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 
 import { ApiRequestError, getDateRange, scheduleTransfer, type DateRange, type NewTransfer, type Simulation } from '../api/transfers'
-import { useFeeSimulation } from '../composables/useFeeSimulation'
+import { isCompleteDate, useFeeSimulation } from '../composables/useFeeSimulation'
 import AccountInput from './AccountInput.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 import DateInput from './DateInput.vue'
@@ -17,7 +17,7 @@ const destinationAccount = ref('')
 const amountInCents = ref(0)
 const transferDate = ref('')
 
-const { simulation, error: feeError, loading: simulating, refresh } = useFeeSimulation(amountInCents, transferDate)
+const { simulation, error: feeError, canRetry, loading: simulating, refresh } = useFeeSimulation(amountInCents, transferDate)
 
 const dateRange = ref<DateRange | null>(null)
 
@@ -48,7 +48,11 @@ function validate() {
     errors.destinationAccount = 'A conta de destino deve ser diferente da conta de origem'
   }
   if (amountInCents.value <= 0) errors.amount = 'Informe o valor da transferência'
-  if (!transferDate.value) errors.transferDate = 'Informe a data da transferência'
+  if (!transferDate.value) {
+    errors.transferDate = 'Informe a data da transferência'
+  } else if (!isCompleteDate(transferDate.value)) {
+    errors.transferDate = 'Informe o ano com 4 dígitos'
+  }
   fieldErrors.value = errors
   return Object.keys(errors).length === 0
 }
@@ -122,7 +126,7 @@ function clear() {
           <DateInput id="transfer-date" v-model="transferDate" :min="dateRange?.firstDate" :max="dateRange?.lastDate" :aria-invalid="invalid" :aria-describedby="describedBy" />
         </FormField>
       </div>
-      <FeeSummary :amount-in-cents="amountInCents" :simulation="simulation" :loading="simulating" :error="feeError" />
+      <FeeSummary :amount-in-cents="amountInCents" :simulation="simulation" :loading="simulating" :error="feeError" :can-retry="canRetry" @retry="refresh" />
     </div>
 
     <button type="submit" class="button-primary mt-5 w-full" :disabled="simulating || !!feeError">Revisar agendamento</button>

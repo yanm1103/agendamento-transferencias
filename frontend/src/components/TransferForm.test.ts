@@ -11,12 +11,12 @@ function respond(status: number, body: unknown) {
   fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }))
 }
 
-async function fill(destinationAccount = '0000000002') {
+async function fill(destinationAccount = '0000000002', transferDate = '2027-01-07') {
   const form = mount(TransferForm)
   await form.get('#source-account').setValue('0012345678')
   await form.get('#destination-account').setValue(destinationAccount)
   await form.get('#amount').setValue('100000')
-  await form.get('#transfer-date').setValue('2027-01-07')
+  await form.get('#transfer-date').setValue(transferDate)
   await vi.runAllTimersAsync()
   await flushPromises()
   return form
@@ -97,6 +97,21 @@ describe('TransferForm', () => {
 
     expect(form.get('[role=alert]').text()).toContain('Não há taxa aplicável')
     expect(form.get('button[type=submit]').attributes('disabled')).toBeDefined()
+    expect(form.text()).not.toContain('Tentar novamente')
+  })
+
+  it('lets the user retry the simulation after a connection failure', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    const form = await fill()
+
+    respond(200, { fee: 82, feeRule: percentageRule, totalAmount: 1082 })
+    await form.get('[role=alert] button').trigger('click')
+    await vi.runAllTimersAsync()
+    await flushPromises()
+
+    expect(form.find('[role=alert]').exists()).toBe(false)
+    expect(form.text()).toContain('1.082,00')
+    expect(form.get('button[type=submit]').attributes('disabled')).toBeUndefined()
   })
 
   it('simulates again when the fee changed before the confirmation', async () => {
@@ -114,6 +129,14 @@ describe('TransferForm', () => {
     expect(form.get('[role=alert]').text()).toContain('A taxa mudou')
     expect(form.text()).toContain('1.012,00')
     expect(form.find('dialog').exists()).toBe(false)
+  })
+
+  it('asks for the full year when it was typed with two digits', async () => {
+    const form = await fill('0000000002', '0027-01-07')
+    await form.get('form').trigger('submit')
+
+    expect(form.find('dialog').exists()).toBe(false)
+    expect(form.get('#transfer-date-error').text()).toBe('Informe o ano com 4 dígitos')
   })
 
   it('does not open the confirmation for the same account', async () => {
