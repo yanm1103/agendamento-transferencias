@@ -43,6 +43,16 @@ watch([sourceAccount, destinationAccount, amountInCents, transferDate], (values)
   idempotencyKey = crypto.randomUUID()
 })
 
+// Ao mexer em um campo, o erro dele deixa de valer até a próxima revisão
+watch(sourceAccount, () => {
+  delete fieldErrors.value.sourceAccount
+  // Com os 10 dígitos preenchidos, o único erro possível no destino é ser igual à origem, que acabou de mudar
+  if (destinationAccount.value.length === 10) delete fieldErrors.value.destinationAccount
+})
+watch(destinationAccount, () => delete fieldErrors.value.destinationAccount)
+watch(amountInCents, () => delete fieldErrors.value.amount)
+watch(transferDate, () => delete fieldErrors.value.transferDate)
+
 // Validando aqui só para dar retorno imediato. Quem garante as regras é a API, que valida tudo de novo
 function validate() {
   const errors: Record<string, string> = {}
