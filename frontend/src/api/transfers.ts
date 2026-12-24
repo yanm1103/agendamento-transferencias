@@ -57,8 +57,8 @@ export function simulateFee(amount: number, transferDate: string, signal?: Abort
   return send('/simulation', { method: 'POST', body: JSON.stringify({ amount, transferDate }), signal })
 }
 
-export function scheduleTransfer(transfer: NewTransfer): Promise<Transfer> {
-  return send('', { method: 'POST', body: JSON.stringify(transfer) })
+export function scheduleTransfer(transfer: NewTransfer, idempotencyKey: string): Promise<Transfer> {
+  return send('', { method: 'POST', body: JSON.stringify(transfer), headers: { 'Idempotency-Key': idempotencyKey } })
 }
 
 export function listTransfers(): Promise<Transfer[]> {
@@ -68,7 +68,7 @@ export function listTransfers(): Promise<Transfer[]> {
 async function send<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response
   try {
-    response = await fetch(BASE_PATH + path, { ...options, headers: { 'Content-Type': 'application/json' } })
+    response = await fetch(BASE_PATH + path, { ...options, headers: { 'Content-Type': 'application/json', ...options.headers } })
   } catch (error) {
     // Um cancelamento feito por nós não é falha de conexão, então quem chamou é que decide o que fazer
     if (options.signal?.aborted) throw error
