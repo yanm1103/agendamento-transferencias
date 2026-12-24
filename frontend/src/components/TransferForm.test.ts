@@ -164,6 +164,31 @@ describe('TransferForm', () => {
     expect(form.get('#transfer-date-error').text()).toBe('Informe o ano com 4 dígitos')
   })
 
+  it('clears only the error of the field that was edited', async () => {
+    const form = mount(TransferForm)
+    await form.get('form').trigger('submit')
+    const fields = { 'source-account': '1', 'destination-account': '2', amount: '100', 'transfer-date': '2027-01-07' }
+    const visibleErrors = () => Object.keys(fields).filter((id) => form.find(`#${id}-error`).exists())
+    expect(visibleErrors()).toEqual(Object.keys(fields))
+
+    for (const [id, value] of Object.entries(fields)) {
+      const others = visibleErrors().filter((other) => other !== id)
+      await form.get(`#${id}`).setValue(value)
+      expect(visibleErrors()).toEqual(others)
+    }
+  })
+
+  it('clears the same account error when the source account changes', async () => {
+    respond(200, { fee: 82, feeRule: percentageRule, totalAmount: 1082 })
+    const form = await fill('0012345678')
+    await form.get('form').trigger('submit')
+    expect(form.find('#destination-account-error').exists()).toBe(true)
+
+    await form.get('#source-account').setValue('0012345679')
+
+    expect(form.find('#destination-account-error').exists()).toBe(false)
+  })
+
   it('does not open the confirmation for the same account', async () => {
     respond(200, { fee: 82, feeRule: percentageRule, totalAmount: 1082 })
     const form = await fill('0012345678')

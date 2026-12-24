@@ -39,6 +39,29 @@ describe('App', () => {
     expect(app.text()).not.toContain('Nenhuma transferência agendada')
   })
 
+  it('shows only the error when the first load fails', async () => {
+    listMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    const app = mount(App)
+    await flushPromises()
+
+    expect(app.get('[role=alert]').text()).not.toContain('desatualizado')
+    expect(app.text()).not.toContain('Nenhuma transferência agendada')
+    expect(app.text()).not.toContain('Nenhum agendamento encontrado')
+  })
+
+  it('keeps the statement visible, with a warning, when the reload fails', async () => {
+    listMock.mockResolvedValueOnce(new Response(JSON.stringify([transfer])))
+    const app = mount(App)
+    await flushPromises()
+
+    listMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    app.getComponent(TransferForm).vm.$emit('scheduled')
+    await flushPromises()
+
+    expect(app.get('[role=alert]').text()).toContain('pode estar desatualizado')
+    expect(app.text()).toContain('9876543210')
+  })
+
   it('keeps the statement visible while it reloads', async () => {
     listMock.mockResolvedValueOnce(new Response(JSON.stringify([transfer])))
     const app = mount(App)
