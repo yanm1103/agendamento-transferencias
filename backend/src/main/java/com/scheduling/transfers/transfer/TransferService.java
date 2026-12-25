@@ -14,11 +14,15 @@ import com.scheduling.transfers.fee.FeeRequest;
 import com.scheduling.transfers.transfer.dto.DateRangeResponse;
 import com.scheduling.transfers.transfer.dto.SimulationRequest;
 import com.scheduling.transfers.transfer.dto.TransferRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 @Service
 public class TransferService {
+
+    private static final Logger log = LoggerFactory.getLogger(TransferService.class);
 
     private final TransferRepository repository;
     private final FeeCalculator feeCalculator;
@@ -100,8 +104,13 @@ public class TransferService {
             throw new FeeChangedException(request.getExpectedFee(), fee.getAmount());
         }
 
-        return repository.save(new Transfer(request.getSourceAccount(), request.getDestinationAccount(),
+        Transfer transfer = repository.save(new Transfer(request.getSourceAccount(), request.getDestinationAccount(),
                 request.getAmount(), fee, request.getTransferDate(), now.toInstant(), idempotencyKey));
+        // Sem as contas aqui pois são dados do cliente, e os logs costumam ser vistos por mais gente do que o banco.
+        // Pelo id, quem tem acesso ao banco encontra o restante
+        log.info("Transfer scheduled: id={} fee={} feeDays={}-{}", transfer.getId(), transfer.getFee(),
+                fee.getRule().getFromDay(), fee.getRule().getToDay());
+        return transfer;
     }
 
     public List<Transfer> findAll() {
