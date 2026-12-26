@@ -9,6 +9,15 @@ services:
     healthCheckPath: /api/transfers/date-range
     # Só publica depois que todos os testes do GitHub Actions passam
     autoDeployTrigger: checksPass
+    # Preenchidas no painel do Render pois incluem a credencial do serviço que recebe os dados. Sem elas, a API
+    # funciona normalmente, com o OpenTelemetry desligado
+    envVars:
+      - key: OTEL_SDK_DISABLED
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false
 
   # Separado da API para a tela e o aviso abrirem na hora, mesmo com a API ainda acordando
   - type: web
