@@ -9,13 +9,12 @@ services:
     healthCheckPath: /api/transfers/date-range
     # Só publica depois que todos os testes do GitHub Actions passam
     autoDeployTrigger: checksPass
-    # Preenchidas no painel do Render pois incluem a credencial do serviço que recebe os dados. Sem elas, a API
-    # funciona normalmente, com o OpenTelemetry desligado
     envVars:
       - key: OTEL_SDK_DISABLED
-        sync: false
+        value: "false"
       - key: OTEL_EXPORTER_OTLP_ENDPOINT
-        sync: false
+        value: https://otlp-gateway-prod-sa-east-1.grafana.net/otlp
+      # Preenchida no painel do Render pois é a credencial do Grafana. Sem ela, a API funciona, mas o envio é recusado
       - key: OTEL_EXPORTER_OTLP_HEADERS
         sync: false
 
@@ -33,9 +32,9 @@ services:
         value: 22
       - key: VITE_DEMO_BANNER
         value: "true"
-      # Identificador do site no Umami. Sem ele, o uso não é medido
+      # Identificador do site no Umami, que é público. Sem ele, o uso não é medido
       - key: VITE_UMAMI_WEBSITE_ID
-        sync: false
+        value: c732f5c2-a573-46ef-8c0c-fe9bc81c7609
     # Repassando /api para o backend pois, para o navegador, tudo vem do mesmo endereço, e não é preciso liberar CORS
     routes:
       - type: rewrite
