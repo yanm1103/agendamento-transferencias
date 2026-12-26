@@ -113,7 +113,11 @@ Toda resposta traz o cabeçalho `X-Request-Id`, que identifica a requisição no
 
 **`BigDecimal` na API e centavos inteiros no front.** Números de ponto flutuante introduzem erro em cálculos com dinheiro.
 
-**Logs com identificador da requisição.** Cada agendamento e cada recusa ficam registrados com o mesmo identificador devolvido em `X-Request-Id`, o que permite ir de um erro no navegador direto ao log. Os números das contas não são registrados. Para um único serviço, isso basta; o OpenTelemetry passaria a compensar com mais serviços ou integrações.
+**Logs com identificador da requisição.** Cada agendamento e cada recusa ficam registrados com o mesmo identificador devolvido em `X-Request-Id`, o que permite ir de um erro no navegador direto ao log. Os números das contas não são registrados.
+
+**OpenTelemetry na API.** Na versão no ar, cada requisição gera um rastro com o tempo total e o das consultas ao banco, ligado aos logs. O padrão aberto permite trocar o serviço que recebe os dados só mudando variáveis de ambiente. O IP de quem acessa é removido antes do envio. Localmente fica desligado; para ligar, defina `OTEL_SDK_DISABLED=false` e `OTEL_EXPORTER_OTLP_ENDPOINT`.
+
+**Medição de uso separada, com Umami.** O OpenTelemetry mostra como a API se comportou, mas não o que a pessoa fez na tela. Na versão no ar, o front registra as etapas do uso, como simular a taxa e confirmar, sem enviar contas nem valores. Localmente fica desligado.
 
 **Datas e fusos.** "Hoje" é definido pelo fuso `America/Sao_Paulo`, e não pelo do servidor, que na nuvem costuma ser UTC. O momento do agendamento é gravado em UTC, e a data da transferência é um dia do calendário, sem hora nem fuso.
 
@@ -134,7 +138,7 @@ O enunciado não define estes pontos:
 
 | Parte | Tecnologias |
 |---|---|
-| API | Java 11, Spring Boot 2.7.18 (Web, Data JPA, Validation), H2, Maven |
+| API | Java 11, Spring Boot 2.7.18 (Web, Data JPA, Validation), H2, OpenTelemetry, Maven |
 | Front | Vue 3.5, TypeScript 6, Vite 8, Tailwind CSS 4, ícones Lucide |
 | Testes | JUnit 5, Mockito, AssertJ e MockMvc na API; Vitest e Vue Test Utils no front |
 | Documentação da API | Swagger UI, com springdoc-openapi |
