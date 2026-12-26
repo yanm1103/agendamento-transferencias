@@ -20,6 +20,7 @@ const listMock = vi.fn()
 describe('App', () => {
   beforeEach(() => {
     listMock.mockReset()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
     vi.stubGlobal('fetch', (url: string) =>
       url.endsWith('/date-range') ? Promise.resolve(new Response('{}')) : listMock(),
     )
