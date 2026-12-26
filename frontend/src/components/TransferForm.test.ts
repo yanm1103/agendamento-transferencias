@@ -91,6 +91,31 @@ describe('TransferForm', () => {
     expect(form.text()).not.toContain('Transferência agendada')
   })
 
+  it('tracks each step without sending accounts or amounts', async () => {
+    const umami = { track: vi.fn() }
+    vi.stubGlobal('umami', umami)
+    respond(200, { fee: 82, feeRule: percentageRule, totalAmount: 1082 })
+    const form = await fill()
+
+    await form.get('form').trigger('submit')
+    respond(422, { code: 'SAME_ACCOUNT', message: 'Contas iguais', fields: {} })
+    await form.get('dialog .button-primary').trigger('click')
+    await flushPromises()
+
+    await form.get('form').trigger('submit')
+    respond(201, { id: 1 })
+    await form.get('dialog .button-primary').trigger('click')
+    await flushPromises()
+
+    expect(umami.track.mock.calls).toEqual([
+      ['fee-simulated', { feeDays: '11-20' }],
+      ['confirmation-opened', undefined],
+      ['request-rejected', { code: 'SAME_ACCOUNT' }],
+      ['confirmation-opened', undefined],
+      ['transfer-scheduled', undefined],
+    ])
+  })
+
   it('repeats the key when retrying, and changes it for another transfer', async () => {
     const simulation = { fee: 82, feeRule: percentageRule, totalAmount: 1082 }
     respond(200, simulation)

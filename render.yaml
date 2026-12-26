@@ -33,6 +33,9 @@ services:
         value: 22
       - key: VITE_DEMO_BANNER
         value: "true"
+      # Identificador do site no Umami. Sem ele, o uso não é medido
+      - key: VITE_UMAMI_WEBSITE_ID
+        sync: false
     # Repassando /api para o backend pois, para o navegador, tudo vem do mesmo endereço, e não é preciso liberar CORS
     routes:
       - type: rewrite

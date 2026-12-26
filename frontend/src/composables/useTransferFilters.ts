@@ -1,6 +1,7 @@
-import { computed, reactive, type Ref } from 'vue'
+import { computed, reactive, watch, type Ref } from 'vue'
 
 import type { Transfer } from '../api/transfers'
+import { track } from '../utils/analytics'
 import { formatRate } from '../utils/fee'
 import { formatCurrency, formatDate, formatDateTime } from '../utils/format'
 
@@ -26,6 +27,11 @@ export function useTransferFilters(transfers: Ref<Transfer[]>) {
       [filters.sourceAccount, filters.destinationAccount, filters.minInCents, filters.maxInCents].filter(Boolean).length,
   )
   const active = computed(() => fieldCount.value > 0 || !!filters.search.trim())
+
+  // Um evento por uso, e não um por tecla digitada
+  watch(active, (isActive) => {
+    if (isActive) track('filter-used')
+  })
 
   function clear() {
     Object.assign(filters, NO_FILTERS)

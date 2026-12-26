@@ -3,6 +3,7 @@ import { onMounted, ref, watch } from 'vue'
 
 import { ApiRequestError, getDateRange, scheduleTransfer, type DateRange, type NewTransfer, type Simulation } from '../api/transfers'
 import { isCompleteDate, useFeeSimulation } from '../composables/useFeeSimulation'
+import { track } from '../utils/analytics'
 import AccountInput from './AccountInput.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 import DateInput from './DateInput.vue'
@@ -86,6 +87,7 @@ function review() {
       expectedFee: simulation.value.fee,
     },
   }
+  track('confirmation-opened')
 }
 
 async function confirm() {
@@ -95,10 +97,12 @@ async function confirm() {
     await scheduleTransfer(pending.value.transfer, idempotencyKey)
     clear()
     succeeded.value = true
+    track('transfer-scheduled')
     emit('scheduled')
   } catch (cause) {
     const error = cause as ApiRequestError
     submitError.value = error.message
+    track('request-rejected', { code: error.code })
     fieldErrors.value = error.fields ?? {}
     if (error.code === 'FEE_CHANGED') refresh()
   } finally {
