@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { ref } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nextTick, ref } from 'vue'
 
 import type { Transfer } from '../api/transfers'
 import { useTransferFilters } from './useTransferFilters'
@@ -24,6 +24,21 @@ function idsWith(values: Partial<ReturnType<typeof useTransferFilters>['filters'
 }
 
 describe('useTransferFilters', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('tracks one event per use, not one per key typed', async () => {
+    const umami = { track: vi.fn() }
+    vi.stubGlobal('umami', umami)
+    const { filters } = useTransferFilters(ref(transfers))
+
+    for (const search of ['9', '98', '987']) {
+      filters.search = search
+      await nextTick()
+    }
+
+    expect(umami.track.mock.calls).toEqual([['filter-used', undefined]])
+  })
+
   it.each([
     ['98765', [1]],
     ['07/01/2027', [1]],

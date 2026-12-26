@@ -14,7 +14,25 @@ logging:
   pattern:
     level: "%5p [%X{requestId:-}]"
 
+# Desligado por padrão, para o projeto rodar sem depender de um serviço externo. Na hospedagem, as variáveis
+# OTEL_SDK_DISABLED, OTEL_EXPORTER_OTLP_ENDPOINT e OTEL_EXPORTER_OTLP_HEADERS ligam o envio e dizem para onde
+otel:
+  sdk:
+    disabled: true
+  exporter:
+    otlp:
+      protocol: http/protobuf
+  # Só rastros e logs, pois as métricas seriam enviadas o tempo todo, mesmo sem ninguém usando
+  metrics:
+    exporter: none
+  instrumentation:
+    logback-appender:
+      experimental:
+        capture-mdc-attributes: requestId
+
 spring:
+  application:
+    name: agendamento-transferencias-api
   datasource:
     # O Spring controla o fechamento do banco, para o H2 não fechá-lo antes da hora ao desligar a aplicação
     url: jdbc:h2:mem:transfers;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
